@@ -1,0 +1,16 @@
+# Proefbord: precies het muurdisplay (muur.yaml), maar onder een eigen naam.
+# Voor een tweede bord aan de pc, zodat het niet botst met het
+# muurdisplay beneden. Eerst hier testen, daarna muur.yaml naar beneden.
+#
+# Bouwen en flashen, vanuit PowerShell:
+#   .venv\Scripts\esphome run camera-scherm.yaml --device COM5      via USB
+#   .venv\Scripts\esphome run camera-scherm.yaml --device <ip>      via wifi
+# Controleren zonder te kijken:
+#   tools/schermafdruk.py <ip> scherm.png Camera    het camerabeeld op het scherm
+#   tools/camerafoto.py <ip> foto.jpg               een foto via de API
+substitutions:
+  name: camera-scherm
+  friendly_name: Camera en scherm
+
+packages:
+  muur: !include muur.yaml

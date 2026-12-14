@@ -1,0 +1,25 @@
+{
+  "generated": "2026-12-14T15:00:00+01:00",
+  "stale": false,
+  "grid": { "nowW": 420, "importedToday": 6.12, "exportedToday": 1.30, "gasToday": 2.4 },
+  "solar": { "nowW": 850, "todayKwh": 3.25 },
+  "house": { "nowW": 1270 },
+  "sun": { "temperatureC": 6.5 },
+  "climate": [ { "name": "Thermostaat beneden", "temperature": 20.4 } ],
+  "batteries": [
+    { "soc": 64, "power": -300, "state": "discharging", "storedKwh": 3.3 },
+    { "soc": 80, "power": 0, "state": "idle", "storedKwh": 4.1 }
+  ],
+  "totals": { "batteryStoredKwh": 7.4 },
+  "car": { "name": "Auto", "batteryPct": 72, "chargingState": "plugged_in" },
+  "wallbox": { "powerW": 0 },
+  "consumers": [ { "name": "Televisie" }, { "name": "Koelkast" } ],
+  "price": {
+    "nowEurKwh": 0.24,
+    "ahead": [
+      { "from": "2026-12-14T15:00:00+01:00", "eurKwh": 0.24 },
+      { "from": "2026-12-14T15:15:00+01:00", "eurKwh": 0.26 },
+      { "from": "2026-12-14T15:30:00+01:00", "eurKwh": 0.21 }
+    ]
+  }
+}

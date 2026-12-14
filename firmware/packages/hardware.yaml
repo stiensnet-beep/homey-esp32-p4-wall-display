@@ -1,0 +1,113 @@
+# Hardware: Guition JC8012P4A1C_I_W_Y, SKU 101530001-V3, batch 2646.
+# ESP32-P4 productiesilicium v3.x, paneelrevisie V2 (batch >= 2624).
+#
+# Gebaseerd op packages/hardware.yaml uit andylittle/lcd-touchscreen
+# (https://github.com/andylittle/lcd-touchscreen), getest op hetzelfde bord
+# (SKU 10153001-V3, batch 2635).
+esp32:
+  variant: esp32p4
+  flash_size: 16MB
+  cpu_frequency: 360MHZ
+  engineering_sample: false
+  framework:
+    type: esp-idf
+    advanced:
+      enable_idf_experimental_features: true
+      execute_from_psram: true
+    sdkconfig_options:
+      CONFIG_SDMMC_HOST_DEFAULT: "y"
+      CONFIG_LWIP_MAX_SOCKETS: "20"
+      CONFIG_ESP_MAIN_TASK_STACK_SIZE: "8192"
+      CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC: "y"
+      # Scherm-init en OTA kunnen de hoofdtaak even blokkeren.
+      CONFIG_ESP_TASK_WDT_TIMEOUT_S: "60"
+      CONFIG_SPI_FLASH_YIELD_DURING_ERASE: "n"
+      # De statische mempool van ESP-Hosted geeft op P4-schermbuilds een
+      # bootloop ("HS_MP: mempool create failed: no mem").
+      CONFIG_ESP_HOSTED_USE_MEMPOOL: "n"
+      CONFIG_ESP_HOSTED_DFLT_TASK_FROM_SPIRAM: "y"
+      CONFIG_FREERTOS_THREAD_LOCAL_STORAGE_POINTERS: "1"
+
+# ESP32-C6 (wifi en bluetooth) via SDIO
+esp32_hosted:
+  variant: esp32c6
+  reset_pin: GPIO54
+  cmd_pin: GPIO19
+  clk_pin: GPIO18
+  d0_pin: GPIO14
+  d1_pin: GPIO15
+  d2_pin: GPIO16
+  d3_pin: GPIO17
+  active_high: true
+
+# PSRAM voor de LVGL-beeldbuffers
+psram:
+  mode: hex
+  speed: 200MHz
+
+# Voeding van de MIPI-DSI PHY
+esp_ldo:
+  - channel: 3
+    id: dsi_phy_enable
+    voltage: 2.5V
+    adjustable: true
+
+# Achtergrondverlichting: PWM op GPIO23 (LCD_PWM, naar EN van de MP3202)
+output:
+  - platform: ledc
+    pin: GPIO23
+    id: backlight_pwm
+    frequency: ${backlight_frequency}
+
+light:
+  - platform: monochromatic
+    output: backlight_pwm
+    id: display_backlight
+    name: Schermverlichting
+    icon: mdi:brightness-6
+    # Uit tijdens het opstarten, zodat de touchcontroller op stabiele
+    # voeding start. De fabrieksfirmware doet dat ook.
+    restore_mode: ALWAYS_OFF
+    default_transition_length: 250ms
+    gamma_correct: 1.0
+
+# I2C-bus van de touchcontroller
+i2c:
+  - id: touch_i2c
+    sda: GPIO7
+    scl: GPIO8
+    frequency: 400kHz
+    sda_pullup_enabled: false
+    scl_pullup_enabled: false
+
+# GSL3680-driver uit components/gsl3680 (herkomst en licentie staan daar).
+# De ingebouwde gsl3670-driver van ESPHome gaf op dit bord geen aanrakingen.
+touchscreen:
+  - platform: gsl3680
+    id: panel_touch
+    i2c_id: touch_i2c
+    reset_pin: GPIO22
+    interrupt_pin: GPIO21
+    # Touch pas starten NA het MIPI-DSI-paneel (standaardprioriteit 600).
+    # Eerder start de firmware van de GSL3680 niet.
+    setup_priority: 590
+    # De controller meldt loslaten niet altijd; kort pollen.
+    touch_timeout: 150ms
+    transform:
+      swap_xy: false
+      mirror_x: true
+      mirror_y: false
+
+display:
+  - platform: mipi_dsi
+    id: panel_display
+    model: JC8012P4A1-V2
+    reset_pin: GPIO27
+    update_interval: never
+    auto_clear_enabled: false
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [gsl3680]

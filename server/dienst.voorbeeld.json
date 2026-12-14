@@ -1,0 +1,19 @@
+{
+  "homey": { "ip": "192.168.1.50", "tokenBestand": "homey-token.json" },
+  "data": "https://voorbeeld.nl/energy/data.json",
+  "uitvoerMap": "./uit",
+  "lat": 52.10,
+  "lon": 5.18,
+  "binnen": "beneden",
+  "poort": 8765,
+  "sleutel": "vervang-door-een-lange-willekeurige-tekst",
+  "seconden": 10,
+  "nietSchakelen": "koelkast|^cv$|wallbox|nas",
+  "unifi": { "host": "192.168.1.1", "sleutelBestand": "unifi-sleutel.txt", "seconden": 20 },
+  "spraak": { "luidsprekers": ["Woonkamer"], "basisUrl": "http://192.168.1.10:8765" },
+  "lichtBeneden": ["Lamp eetkamer", "Lamp voorkamer"],
+  "allesUit": {
+    "uit": ["Lamp eetkamer", "Lamp voorkamer", "Televisie"],
+    "zet": [ { "naam": "Thermostaat", "capability": "target_temperature", "waarde": 17 } ]
+  }
+}

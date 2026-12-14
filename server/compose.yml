@@ -1,0 +1,32 @@
+# De dienst achter het muurdisplay (dienst.js): schrijft muur.json en voert de
+# knoppen uit via Homey. Bedoeld voor een NAS of andere computer die altijd aan staat.
+#
+# Naast dit bestand, alleen op de NAS en niet in de repo:
+#   config/dienst.json        instellingen (voorbeeld: dienst.voorbeeld.json)
+#   config/homey-token.json   Homey-sleutel met homey.device.readonly en homey.device.control
+#   config/ongedaan.json      wordt door de dienst zelf geschreven
+#
+# De map met data.json van de energie-collector is ook de plek voor muur.json.
+# Poort 8765 is alleen voor het lokale netwerk; niet doorsturen in de router.
+services:
+  muur:
+    image: node:22-alpine
+    container_name: muur
+    restart: unless-stopped
+    user: "1000:10"
+    working_dir: /app
+    command: ["node", "dienst.js", "--config", "/config/dienst.json"]
+    environment:
+      TZ: Europe/Amsterdam
+    volumes:
+      - ./app:/app:ro
+      - ./config:/config
+      - ./gegevens:/gegevens   # map met data.json; muur.json komt hier ook
+    ports:
+      - "8765:8765"   # alleen op het thuisnetwerk, niet doorsturen
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "3"

@@ -1,0 +1,18 @@
+# Own settings and keys: never in the repo
+secrets.yaml
+dienst.json
+homey-token.json
+unifi-sleutel.txt
+ongedaan.json
+server/nas/
+server/config/
+server/gegevens/
+server/uit/
+
+# Build output
+.esphome/
+.venv/
+__pycache__/
+*.bin
+*.log
+*.bak*
